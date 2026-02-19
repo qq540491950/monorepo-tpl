@@ -72,8 +72,7 @@ monorepo-tpl/
 npm install
 
 # 初始化 Go 工作区依赖
-go work sync
-go mod tidy
+go work sync && go mod tidy
 ```
 
 ### 开发
@@ -115,12 +114,11 @@ cd apps/go-server && go build -o server
 # 运行 lint（ESLint + Oxlint）
 npm run lint
 
-# 运行 lint 检查单个项目
-npm run lint:web
-npm run lint:admin
-
 # 格式化代码
 npm run format
+
+# 检查格式
+npm run format:check
 ```
 
 ### 清理
@@ -151,11 +149,10 @@ npm run clean
 
 Vite 开发服务器配置了 API 代理：
 
-```js
-'/api' -> 'http://localhost:8080'
-```
-
-前端请求 `/api/hello` 会自动代理到 Go 服务器的 `http://localhost:8080/api/hello`。
+| 应用       | 代理路径  | 目标地址               |
+| ---------- | --------- | ---------------------- |
+| vue-web    | `/api`    | `http://localhost:8080` |
+| vue-admin  | `/api`    | `http://localhost:8081` |
 
 ## Go Workspace 开发指南
 
@@ -186,10 +183,7 @@ go get github.com/some/package@latest
 
 # 2. 回到根目录同步版本
 cd ../..
-go work sync
-
-# 3. 清理未使用的依赖
-go mod tidy
+go work sync && go mod tidy
 ```
 
 ### 何时运行 go work sync？
@@ -267,6 +261,26 @@ src/
 - **Pinia**: 状态管理，支持 Composition API
 - **Vue Router 5**: 路由管理
 - **Element Plus**: UI 组件库
+
+## ESLint 配置继承
+
+子项目可创建 `eslint.config.js` 继承根配置：
+
+```js
+import { defineConfig } from 'eslint/config'
+import baseConfig from '../../eslint.config.js'
+
+export default defineConfig([
+  ...baseConfig,
+  {
+    name: 'project/overrides',
+    files: ['**/*.vue'],
+    rules: {
+      // 项目特定规则
+    }
+  }
+])
+```
 
 ## 提交规范
 
