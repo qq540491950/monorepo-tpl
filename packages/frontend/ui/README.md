@@ -2,6 +2,11 @@
 
 Element Plus 统一主题样式包，通过 CSS 变量覆盖默认样式。
 
+## 依赖
+
+- `element-plus` (peerDependency)
+- `sass` (根目录统一管理)
+
 ## 目录结构
 
 ```
@@ -56,8 +61,8 @@ import { Edit, Delete } from '@element-plus/icons-vue'
 
 ```scss
 :root {
-  --el-color-primary: #409eff; // 品牌色
-  --el-font-size-base: 14px; // 基础字号
+  --el-color-primary: #409eff;
+  --el-font-size-base: 14px;
 }
 ```
 

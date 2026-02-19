@@ -8,17 +8,20 @@
 
 ### 技术栈
 
-| 领域       | 技术           | 版本要求 |
-| ---------- | -------------- | -------- |
-| 后端语言   | Go             | 1.25.1+  |
-| 后端框架   | Gin            | v1.10.0  |
-| 前端框架   | Vue 3          | ^3.5.28  |
-| 构建工具   | Vite           | ^7.3.1   |
-| 状态管理   | Pinia          | ^3.0.4   |
-| 路由       | Vue Router     | ^5.0.2   |
-| UI 库      | Element Plus   | ^2.9.8   |
-| 前端包管理 | npm workspaces | -        |
-| 后端包管理 | Go workspaces  | -        |
+| 领域       | 技术                | 版本要求 |
+| ---------- | ------------------- | -------- |
+| 后端语言   | Go                  | 1.25.1+  |
+| 后端框架   | Gin                 | v1.11.0  |
+| 前端框架   | Vue 3               | ^3.5.28  |
+| 构建工具   | Vite                | ^7.3.1   |
+| 状态管理   | Pinia               | ^3.0.4   |
+| 路由       | Vue Router          | ^5.0.2   |
+| UI 库      | Element Plus        | ^2.9.8   |
+| 代码检查   | ESLint + Oxlint     | -        |
+| 代码格式化 | Prettier            | ^3.8.1   |
+| Git 钩子   | Husky               | ^9.1.7   |
+| 增量检查   | lint-staged         | ^16.2.7  |
+| 提交规范   | commitlint + cz-git | -        |
 
 ### 环境要求
 
@@ -39,28 +42,22 @@ monorepo-tpl/
 │   ├── vue-admin/                # Vue 管理后台（端口 5174）
 │   │   └── src/
 │   └── vue-web/                  # Vue Web 应用（端口 5173）
-│       ├── src/
-│       │   ├── assets/          # 静态资源
-│       │   ├── components/      # Vue 组件
-│       │   ├── router/          # 路由配置
-│       │   ├── stores/          # Pinia 状态管理
-│       │   ├── views/           # 页面视图
-│       │   ├── App.vue          # 根组件
-│       │   └── main.js          # 应用入口
-│       ├── vite.config.js       # Vite 配置（含 API 代理）
-│       └── eslint.config.js     # ESLint 配置
+│       └── src/
 ├── packages/                      # 共享包
 │   ├── backend/                  # 后端共享代码
 │   │   └── common/              # 通用模块
-│   │       └── common.go
 │   └── frontend/                 # 前端共享包
 │       ├── ui/                  # UI 样式库 (@frontend/ui)
-│       │   └── styles/          # SCSS 样式文件
 │       └── utils/               # 工具函数库 (@frontend/utils)
-│           └── index.js
+├── .husky/                        # Git 钩子
+│   ├── pre-commit               # 提交前检查
+│   └── commit-msg               # 提交消息验证
 ├── go.work                        # Go workspace 配置
 ├── package.json                   # NPM workspace 配置
-└── README.md
+├── commitlint.config.js           # 提交规范配置（含 cz-git 中文提示）
+├── eslint.config.js               # ESLint Flat Config
+├── .prettierrc.json               # Prettier 配置
+└── .oxlintrc.json                 # Oxlint 配置
 ```
 
 ## 常用命令
@@ -68,7 +65,7 @@ monorepo-tpl/
 ### 初始化项目
 
 ```bash
-# 安装前端依赖
+# 安装前端依赖（自动初始化 husky）
 npm install
 
 # 初始化 Go 工作区依赖
@@ -81,26 +78,20 @@ go work sync && go mod tidy
 # 启动所有服务（前端 + 后端）
 npm run dev
 
-# 仅启动 Vue Web 前端（http://localhost:5173）
-npm run dev:web
+# 仅启动前端
+npm run dev:web      # vue-web (http://localhost:5173)
+npm run dev:admin    # vue-admin (http://localhost:5174)
 
-# 仅启动 Vue Admin 前端（http://localhost:5174）
-npm run dev:admin
-
-# 仅启动 Go 服务器（http://localhost:8080）
-cd apps/go-server && go run main.go
-
-# 仅启动 Go API（http://localhost:8081）
-cd apps/go-api && go run main.go
+# 仅启动后端
+cd apps/go-server && go run main.go    # (http://localhost:8080)
+cd apps/go-api && go run main.go       # (http://localhost:8081)
 ```
 
 ### 构建
 
 ```bash
-# 构建所有前端
+# 构建前端
 npm run build
-
-# 构建单个前端
 npm run build:web      # 构建 vue-web 到 apps/vue-web/dist/
 npm run build:admin    # 构建 vue-admin 到 apps/vue-admin/dist/
 
@@ -114,6 +105,9 @@ cd apps/go-server && go build -o server
 # 运行 lint（ESLint + Oxlint）
 npm run lint
 
+# Go 格式化
+npm run lint:go
+
 # 格式化代码
 npm run format
 
@@ -124,9 +118,84 @@ npm run format:check
 ### 清理
 
 ```bash
-# 删除构建输出
 npm run clean
 ```
+
+## Git 钩子配置
+
+### pre-commit（提交前检查）
+
+自动执行增量检查，只处理暂存的文件：
+
+| 文件模式                          | 检查命令          |
+| --------------------------------- | ----------------- |
+| `apps/vue-admin/**/*.{js,vue}`    | ESLint + Prettier |
+| `apps/vue-web/**/*.{js,vue}`      | ESLint + Prettier |
+| `packages/frontend/**/*.{js,vue}` | ESLint + Prettier |
+| `apps/go-api/**/*.go`             | gofmt             |
+| `apps/go-server/**/*.go`          | gofmt             |
+| `packages/backend/**/*.go`        | gofmt             |
+| `*.{json,css,scss,md}`            | Prettier          |
+
+**特点**：只检查修改的项目，不影响其他项目。
+
+### commit-msg（提交消息验证）
+
+验证提交消息符合 Conventional Commits 规范。
+
+## 提交规范
+
+### 交互式提交（推荐）
+
+```bash
+npm run commit
+```
+
+显示中文提示，引导选择：
+
+1. 提交类型
+2. 提交范围
+3. 简短描述
+4. 详细描述（可选）
+
+### 手动提交格式
+
+```
+<type>(<scope>): <subject>
+
+# 示例
+feat(web): 添加用户登录功能
+fix(api): 修复请求超时问题
+docs: 更新部署文档
+```
+
+### 提交类型
+
+| 类型       | 说明     | Emoji |
+| ---------- | -------- | ----- |
+| `feat`     | 新增功能 | ✨    |
+| `fix`      | 修复缺陷 | 🐛    |
+| `docs`     | 文档更新 | 📝    |
+| `style`    | 代码格式 | 💄    |
+| `refactor` | 代码重构 | ♻️    |
+| `perf`     | 性能提升 | ⚡️    |
+| `test`     | 测试相关 | ✅    |
+| `build`    | 构建相关 | 📦️    |
+| `ci`       | 持续集成 | 🎡    |
+| `revert`   | 回退代码 | ⏪️    |
+| `chore`    | 其他修改 | 🔨    |
+
+### 提交范围
+
+| 范围     | 说明          |
+| -------- | ------------- |
+| `web`    | 前端 Web 应用 |
+| `admin`  | 管理后台      |
+| `api`    | Go API 服务   |
+| `server` | Go 后端服务   |
+| `common` | 共享模块      |
+| `ui`     | UI 组件库     |
+| `utils`  | 工具函数      |
 
 ## 开发约定
 
@@ -136,23 +205,24 @@ npm run clean
 | --------- | -------------------------- | -------------------------------------------------------- |
 | Vue/JS    | ESLint + Prettier + Oxlint | `eslint.config.js`, `.prettierrc.json`, `.oxlintrc.json` |
 | Go        | gofmt                      | -                                                        |
+| SCSS      | Prettier                   | `.prettierrc.json`                                       |
 
 ### 路径别名
 
-| 别名              | 路径                       | 说明             |
-| ----------------- | -------------------------- | ---------------- |
-| `@`               | `apps/vue-web/src/`        | Vue Web 源码路径 |
-| `@frontend/ui`    | `packages/frontend/ui/`    | 前端 UI 样式库   |
-| `@frontend/utils` | `packages/frontend/utils/` | 前端工具函数     |
+| 别名              | 路径                       | 说明           |
+| ----------------- | -------------------------- | -------------- |
+| `@`               | `apps/vue-*/src/`          | Vue 源码路径   |
+| `@frontend/ui`    | `packages/frontend/ui/`    | 前端 UI 样式库 |
+| `@frontend/utils` | `packages/frontend/utils/` | 前端工具函数   |
 
 ### API 代理
 
 Vite 开发服务器配置了 API 代理：
 
-| 应用       | 代理路径  | 目标地址               |
-| ---------- | --------- | ---------------------- |
-| vue-web    | `/api`    | `http://localhost:8080` |
-| vue-admin  | `/api`    | `http://localhost:8081` |
+| 应用      | 代理路径 | 目标地址                |
+| --------- | -------- | ----------------------- |
+| vue-web   | `/api`   | `http://localhost:8080` |
+| vue-admin | `/api`   | `http://localhost:8081` |
 
 ## Go Workspace 开发指南
 
@@ -185,15 +255,6 @@ go get github.com/some/package@latest
 cd ../..
 go work sync && go mod tidy
 ```
-
-### 何时运行 go work sync？
-
-| 场景         | 说明                           |
-| ------------ | ------------------------------ |
-| 新增依赖后   | 给某个子模块添加了新的第三方库 |
-| 升级依赖后   | 手动更新了某个模块的版本       |
-| 提交代码前   | 确保所有 `go.mod` 文件版本统一 |
-| CI/CD 流程中 | 执行测试或构建前确保环境一致   |
 
 ## NPM Workspaces 使用
 
@@ -231,37 +292,6 @@ import { ... } from '@frontend/utils'
 | GET  | `/health`    | 健康检查 |
 | GET  | `/api/hello` | 测试端点 |
 
-## 前端架构
-
-### Vue Web / Vue Admin 目录结构
-
-```
-src/
-├── assets/          # 静态资源（CSS、图片）
-│   ├── base.css    # 基础样式
-│   └── main.css    # 主样式
-├── components/      # 可复用组件
-│   ├── HelloWorld.vue
-│   ├── TheWelcome.vue
-│   └── icons/      # 图标组件
-├── router/          # 路由配置
-│   └── index.js
-├── stores/          # Pinia 状态管理
-│   └── counter.js
-├── views/           # 页面视图
-│   ├── HomeView.vue
-│   └── AboutView.vue
-├── App.vue          # 根组件
-└── main.js          # 应用入口
-```
-
-### 技术要点
-
-- **Vue 3 Composition API**: 推荐使用 `<script setup>` 语法
-- **Pinia**: 状态管理，支持 Composition API
-- **Vue Router 5**: 路由管理
-- **Element Plus**: UI 组件库
-
 ## ESLint 配置继承
 
 子项目可创建 `eslint.config.js` 继承根配置：
@@ -281,18 +311,6 @@ export default defineConfig([
   }
 ])
 ```
-
-## 提交规范
-
-遵循 Conventional Commits 规范：
-
-- `feat:` 新功能
-- `fix:` 修复 bug
-- `docs:` 文档更新
-- `style:` 代码格式调整
-- `refactor:` 重构
-- `test:` 测试相关
-- `chore:` 构建/工具相关
 
 ## License
 
