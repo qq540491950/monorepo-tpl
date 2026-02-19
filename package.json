@@ -10,7 +10,7 @@
   ],
   "scripts": {
     "prepare": "husky",
-    "commit": "git-cz",
+    "commit": "cz",
     "dev": "run-p dev:*",
     "dev:web": "npm run dev --workspace=apps/vue-web",
     "dev:admin": "npm run dev --workspace=apps/vue-admin",
@@ -72,6 +72,7 @@
     "@commitlint/cli": "^20.4.2",
     "@commitlint/config-conventional": "^20.4.2",
     "@eslint/js": "^9.39.2",
+    "commitizen": "^4.3.1",
     "cz-git": "^1.12.0",
     "eslint": "^9.39.2",
     "eslint-config-prettier": "^10.1.8",
