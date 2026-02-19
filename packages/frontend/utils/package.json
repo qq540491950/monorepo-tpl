@@ -1,0 +1,16 @@
+{
+  "name": "@frontend/utils",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./index.js",
+  "module": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./helpers": "./helpers.js"
+  },
+  "scripts": {
+    "lint": "oxlint . --fix; eslint . --fix --cache",
+    "format": "prettier --write --experimental-cli ."
+  }
+}

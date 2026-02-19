@@ -1,0 +1,65 @@
+# 依赖
+node_modules/
+vendor/
+
+# 构建输出
+dist/
+dist-ssr/
+build/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Go
+*.test
+*.out
+go.work.sum
+
+# 环境变量
+.env
+.env.local
+.env.*.local
+
+# 日志
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# 编辑器
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*~
+.DS_Store
+
+# 测试
+coverage/
+*.lcov
+.nyc_output/
+/cypress/videos/
+/cypress/screenshots/
+__screenshots__/
+
+# 临时文件
+*.tmp
+*.temp
+.cache/
+*.local
+*.tsbuildinfo
+.eslintcache
+
+# Vite
+*.timestamp-*-*.mjs

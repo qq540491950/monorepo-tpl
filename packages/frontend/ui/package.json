@@ -1,0 +1,22 @@
+{
+  "name": "@frontend/ui",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./styles/index.scss"
+  },
+  "files": [
+    "styles"
+  ],
+  "scripts": {
+    "lint": "oxlint . --fix; eslint . --fix --cache",
+    "format": "prettier --write --experimental-cli styles/"
+  },
+  "devDependencies": {
+    "sass": "^1.85.1"
+  },
+  "peerDependencies": {
+    "element-plus": "^2.9.8"
+  }
+}

@@ -1,0 +1,83 @@
+// ========================================
+// 自定义主题样式
+// 基于 Element Plus CSS 变量的业务样式扩展
+// ========================================
+
+// ========================================
+// 全局布局样式
+// ========================================
+
+// 通用容器
+.page-container {
+  padding: 20px;
+  background-color: var(--el-bg-color-page);
+  min-height: calc(100vh - var(--header-height));
+}
+
+// 卡片容器
+.card-container {
+  background-color: var(--el-bg-color);
+  border-radius: var(--el-border-radius-base);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+// ========================================
+// 表格样式增强
+// ========================================
+
+.el-table {
+  .el-table__header-wrapper {
+    th {
+      background-color: #f5f7fa !important;
+    }
+  }
+}
+
+// ========================================
+// 表单样式增强
+// ========================================
+
+.form-container {
+  .el-form-item {
+    margin-bottom: 22px;
+  }
+}
+
+// ========================================
+// 按钮样式增强
+// ========================================
+
+.el-button + .el-button {
+  margin-left: 12px;
+}
+
+// ========================================
+// 对话框样式增强
+// ========================================
+
+.el-dialog {
+  .el-dialog__header {
+    border-bottom: 1px solid var(--el-border-color-lighter);
+    padding-bottom: 15px;
+  }
+
+  .el-dialog__footer {
+    border-top: 1px solid var(--el-border-color-lighter);
+    padding-top: 15px;
+  }
+}
+
+// ========================================
+// 响应式调整
+// ========================================
+
+@media screen and (max-width: 768px) {
+  .page-container {
+    padding: 10px;
+  }
+
+  .card-container {
+    padding: 15px;
+  }
+}
