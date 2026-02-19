@@ -40,6 +40,15 @@
     ],
     "*.{json,css,scss,md}": [
       "prettier --write"
+    ],
+    "apps/go-api/**/*.go": [
+      "gofmt -w"
+    ],
+    "apps/go-server/**/*.go": [
+      "gofmt -w"
+    ],
+    "packages/backend/**/*.go": [
+      "gofmt -w"
     ]
   },
   "config": {
