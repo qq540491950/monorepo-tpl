@@ -1,9 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(go get github.com/gin-gonic/gin@latest)",
-      "Bash(go work sync)",
-      "Bash(go mod tidy)"
-    ]
-  }
-}
