@@ -13,9 +13,6 @@
     "lint": "oxlint . --fix; eslint . --fix --cache",
     "format": "prettier --write --experimental-cli styles/"
   },
-  "devDependencies": {
-    "sass": "^1.85.1"
-  },
   "peerDependencies": {
     "element-plus": "^2.9.8"
   }
