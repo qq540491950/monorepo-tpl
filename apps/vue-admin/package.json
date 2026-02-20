@@ -15,6 +15,7 @@
     "axios": "^1.13.2",
     "element-plus": "^2.11.4",
     "@frontend/ui": "*",
+    "@frontend/cesium": "*",
     "pinia": "^3.0.3",
     "vue": "^3.5.22",
     "vue-router": "^4.5.1",

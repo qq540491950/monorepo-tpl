@@ -1,0 +1,51 @@
+{
+  "name": "@frontend/cesium",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./index.ts",
+  "module": "./index.ts",
+  "types": "./index.ts",
+  "exports": {
+    ".": "./index.ts",
+    "./core": "./core/index.ts",
+    "./core/viewer": "./core/viewer.ts",
+    "./core/constants": "./core/constants.ts",
+    "./composables": "./composables/index.ts",
+    "./composables/useViewer": "./composables/useViewer.ts",
+    "./composables/useCamera": "./composables/useCamera.ts",
+    "./composables/useLayers": "./composables/useLayers.ts",
+    "./composables/useEvents": "./composables/useEvents.ts",
+    "./utils": "./utils/index.ts",
+    "./utils/coordinate": "./utils/coordinate.ts",
+    "./utils/color": "./utils/color.ts",
+    "./types": "./types/index.d.ts"
+  },
+  "files": [
+    "index.ts",
+    "core",
+    "composables",
+    "utils",
+    "types"
+  ],
+  "scripts": {
+    "lint": "oxlint .",
+    "format": "prettier --write --experimental-cli ."
+  },
+  "peerDependencies": {
+    "cesium": "^1.123.0",
+    "vue": "^3.5.0",
+    "@vueuse/core": "^13.0.0"
+  },
+  "peerDependenciesMeta": {
+    "cesium": {
+      "optional": false
+    },
+    "vue": {
+      "optional": false
+    },
+    "@vueuse/core": {
+      "optional": false
+    }
+  }
+}

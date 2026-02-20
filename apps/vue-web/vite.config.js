@@ -11,6 +11,7 @@ import Icons from 'unplugin-icons/vite'
 import IconsResolver from 'unplugin-icons/resolver'
 import { FileSystemIconLoader } from 'unplugin-icons/loaders'
 import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
+import cesium from 'vite-plugin-cesium-build'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -54,7 +55,8 @@ export default defineConfig({
         })
       ],
       dts: 'src/components.d.ts'
-    })
+    }),
+    cesium()
   ],
   resolve: {
     alias: {

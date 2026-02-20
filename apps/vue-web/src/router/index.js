@@ -12,6 +12,11 @@ const router = createRouter({
       path: '/about',
       name: 'about',
       component: () => import('@/views/AboutView.vue')
+    },
+    {
+      path: '/cesium',
+      name: 'cesium',
+      component: () => import('@/views/CesiumDemo.vue')
     }
   ]
 })

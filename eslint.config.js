@@ -24,7 +24,7 @@ export default defineConfig([
   // 全局配置
   {
     name: 'monorepo/global',
-    files: ['**/*.{js,mjs,jsx,vue}'],
+    files: ['**/*.{js,mjs,jsx,ts,vue}'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',

@@ -33,14 +33,15 @@
 
 ### 前端
 
-| 技术         | 版本    | 说明       |
-| ------------ | ------- | ---------- |
-| Vue          | ^3.5.28 | 前端框架   |
-| Vite         | ^7.3.1  | 构建工具   |
-| Pinia        | ^3.0.4  | 状态管理   |
-| Vue Router   | ^5.0.2  | 路由管理   |
-| Element Plus | ^2.9.8  | UI 组件库  |
-| UnoCSS       | latest  | 原子化 CSS |
+| 技术         | 版本     | 说明          |
+| ------------ | -------- | ------------- |
+| Vue          | ^3.5.28  | 前端框架      |
+| Vite         | ^7.3.1   | 构建工具      |
+| Pinia        | ^3.0.4   | 状态管理      |
+| Vue Router   | ^5.0.2   | 路由管理      |
+| Element Plus | ^2.9.8   | UI 组件库     |
+| UnoCSS       | latest   | 原子化 CSS    |
+| CesiumJS     | ^1.138.0 | 3D 地球可视化 |
 
 ### 开发工具
 
@@ -117,8 +118,15 @@ monorepo-tpl/
 │       │   │   └── theme.scss         # 主题样式
 │       │   ├── package.json           # NPM 包定义
 │       │   └── README.md              # 使用文档
-│       └── utils/                     # 工具函数库 (@frontend/utils)
-│           ├── index.js               # 导出入口
+│       ├── utils/                     # 工具函数库 (@frontend/utils)
+│       │   ├── index.js               # 导出入口
+│       │   ├── package.json           # NPM 包定义
+│       │   └── README.md              # 使用文档
+│       └── cesium/                    # CesiumJS 封装库 (@frontend/cesium)
+│           ├── core/                  # 核心模块 (Viewer 创建/销毁)
+│           ├── composables/           # Vue Composables (useViewer, useCamera 等)
+│           ├── utils/                 # 工具函数 (坐标转换, 颜色处理)
+│           ├── types/                 # TypeScript 类型定义
 │           ├── package.json           # NPM 包定义
 │           └── README.md              # 使用文档
 │
@@ -210,11 +218,12 @@ make help     # 显示帮助
 
 ### 路径别名
 
-| 别名              | 路径                       | 说明           |
-| ----------------- | -------------------------- | -------------- |
-| `@`               | `apps/vue-*/src/`          | Vue 源码路径   |
-| `@frontend/ui`    | `packages/frontend/ui/`    | 前端 UI 样式库 |
-| `@frontend/utils` | `packages/frontend/utils/` | 前端工具函数   |
+| 别名               | 路径                        | 说明            |
+| ------------------ | --------------------------- | --------------- |
+| `@`                | `apps/vue-*/src/`           | Vue 源码路径    |
+| `@frontend/ui`     | `packages/frontend/ui/`     | 前端 UI 样式库  |
+| `@frontend/utils`  | `packages/frontend/utils/`  | 前端工具函数    |
+| `@frontend/cesium` | `packages/frontend/cesium/` | CesiumJS 封装库 |
 
 ### API 代理配置
 
@@ -402,6 +411,41 @@ import '@frontend/ui'
 
 // 引用工具函数
 import { someUtil } from '@frontend/utils'
+
+// 引用 CesiumJS 封装库
+import { useViewer, useCamera, useLayers, useEvents } from '@frontend/cesium'
+```
+
+### CesiumJS 使用示例
+
+```vue
+<script setup>
+import { ref } from 'vue'
+import { useViewer, useCamera } from '@frontend/cesium'
+
+const container = ref()
+const ionToken = import.meta.env.VITE_CESIUM_ION_TOKEN
+
+const { viewer, isReady } = useViewer(container, { ionToken })
+const { flyTo, zoomIn, zoomOut } = useCamera({ viewer })
+</script>
+
+<template>
+  <div ref="container" class="cesium-container"></div>
+</template>
+
+<style scoped>
+.cesium-container {
+  width: 100%;
+  height: 100vh;
+}
+</style>
+```
+
+**环境变量**：在 `.env.local` 中配置 Cesium Ion Token：
+
+```env
+VITE_CESIUM_ION_TOKEN=your_cesium_ion_token
 ```
 
 ### Go Workspace

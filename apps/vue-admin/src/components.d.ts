@@ -16,12 +16,6 @@ declare module 'vue' {
     ElCard: typeof import('element-plus/es')['ElCard']
     ElConfigProvider: typeof import('element-plus/es')['ElConfigProvider']
     ElIcon: typeof import('element-plus/es')['ElIcon']
-    HelloWorld: typeof import('./components/HelloWorld.vue')['default']
-    IconCommunity: typeof import('./components/icons/IconCommunity.vue')['default']
-    IconDocumentation: typeof import('./components/icons/IconDocumentation.vue')['default']
-    IconEcosystem: typeof import('./components/icons/IconEcosystem.vue')['default']
-    IconSupport: typeof import('./components/icons/IconSupport.vue')['default']
-    IconTooling: typeof import('./components/icons/IconTooling.vue')['default']
     IEpDocument: typeof import('~icons/ep/document')['default']
     IEpHouse: typeof import('~icons/ep/house')['default']
     IEpMenu: typeof import('~icons/ep/menu')['default']
@@ -32,8 +26,6 @@ declare module 'vue' {
     IEpUserFilled: typeof import('~icons/ep/user-filled')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
-    TheWelcome: typeof import('./components/TheWelcome.vue')['default']
-    WelcomeItem: typeof import('./components/WelcomeItem.vue')['default']
   }
 }
 
@@ -43,12 +35,6 @@ declare global {
   const ElCard: typeof import('element-plus/es')['ElCard']
   const ElConfigProvider: typeof import('element-plus/es')['ElConfigProvider']
   const ElIcon: typeof import('element-plus/es')['ElIcon']
-  const HelloWorld: typeof import('./components/HelloWorld.vue')['default']
-  const IconCommunity: typeof import('./components/icons/IconCommunity.vue')['default']
-  const IconDocumentation: typeof import('./components/icons/IconDocumentation.vue')['default']
-  const IconEcosystem: typeof import('./components/icons/IconEcosystem.vue')['default']
-  const IconSupport: typeof import('./components/icons/IconSupport.vue')['default']
-  const IconTooling: typeof import('./components/icons/IconTooling.vue')['default']
   const IEpDocument: typeof import('~icons/ep/document')['default']
   const IEpHouse: typeof import('~icons/ep/house')['default']
   const IEpMenu: typeof import('~icons/ep/menu')['default']
@@ -59,6 +45,4 @@ declare global {
   const IEpUserFilled: typeof import('~icons/ep/user-filled')['default']
   const RouterLink: typeof import('vue-router')['RouterLink']
   const RouterView: typeof import('vue-router')['RouterView']
-  const TheWelcome: typeof import('./components/TheWelcome.vue')['default']
-  const WelcomeItem: typeof import('./components/WelcomeItem.vue')['default']
 }

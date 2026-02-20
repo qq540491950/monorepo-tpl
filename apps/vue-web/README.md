@@ -17,15 +17,16 @@
 
 ## 技术栈
 
-| 技术         | 版本    | 说明       |
-| ------------ | ------- | ---------- |
-| Vue          | ^3.5.28 | 前端框架   |
-| Vite         | ^7.3.1  | 构建工具   |
-| Pinia        | ^3.0.4  | 状态管理   |
-| Vue Router   | ^5.0.2  | 路由管理   |
-| Element Plus | ^2.9.8  | UI 组件库  |
-| UnoCSS       | latest  | 原子化 CSS |
-| Axios        | latest  | HTTP 请求  |
+| 技术         | 版本     | 说明          |
+| ------------ | -------- | ------------- |
+| Vue          | ^3.5.28  | 前端框架      |
+| Vite         | ^7.3.1   | 构建工具      |
+| Pinia        | ^3.0.4   | 状态管理      |
+| Vue Router   | ^5.0.2   | 路由管理      |
+| Element Plus | ^2.9.8   | UI 组件库     |
+| UnoCSS       | latest   | 原子化 CSS    |
+| Axios        | latest   | HTTP 请求     |
+| CesiumJS     | ^1.138.0 | 3D 地球可视化 |
 
 ---
 
@@ -154,11 +155,17 @@ npm run build:web
 
 ### 环境变量
 
-创建 `.env.production` 文件：
+创建 `.env.local` 或 `.env.production` 文件：
 
 ```env
+# API 基础路径
 VITE_API_BASE_URL=/api
+
+# Cesium Ion Token (可选，用于 Cesium Ion 资源访问)
+VITE_CESIUM_ION_TOKEN=your_cesium_ion_token
 ```
+
+> **注意**：Cesium Ion Token 可从 https://cesium.com/ion/tokens 获取
 
 ### 部署建议
 
@@ -187,6 +194,23 @@ import '@frontend/ui'
 import { someUtil } from '@frontend/utils'
 ```
 
+### @frontend/cesium（CesiumJS 封装库）
+
+CesiumJS Vue 响应式封装，包含 Viewer 管理、相机控制、图层管理、事件处理等功能。
+
+```js
+import { useViewer, useCamera, useLayers, useEvents } from '@frontend/cesium'
+
+// 在组件中使用
+const container = ref()
+const { viewer, isReady } = useViewer(container, {
+  ionToken: import.meta.env.VITE_CESIUM_ION_TOKEN
+})
+const { flyTo, zoomIn, zoomOut } = useCamera({ viewer })
+const { addImageryLayer, enableTerrain } = useLayers({ viewer })
+const { onClick, pick } = useEvents({ viewer })
+```
+
 ### 主题定制
 
 修改 `packages/frontend/ui/styles/_variables.scss` 统一调整主题：
@@ -207,3 +231,4 @@ import { someUtil } from '@frontend/utils'
 - [Vue Admin 文档](../vue-admin/README.md)
 - [UI 样式库文档](../../packages/frontend/ui/README.md)
 - [工具函数库文档](../../packages/frontend/utils/README.md)
+- [CesiumJS 封装库文档](../../packages/frontend/cesium/README.md)
