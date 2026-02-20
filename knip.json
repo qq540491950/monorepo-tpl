@@ -1,0 +1,35 @@
+{
+  "$schema": "https://unpkg.com/knip@latest/schema.json",
+  "workspaces": {
+    "apps/vue-web": {
+      "entry": ["src/App.vue", "src/router/index.js", "src/views/**/*.vue"],
+      "project": ["src/**/*.{js,vue}"]
+    },
+    "apps/vue-admin": {
+      "entry": ["src/App.vue", "src/router/index.js", "src/views/**/*.vue"],
+      "project": ["src/**/*.{js,vue}"]
+    },
+    "packages/frontend/ui": {
+      "project": ["styles/**/*.scss"]
+    },
+    "packages/frontend/utils": {
+      "project": ["**/*.js"]
+    }
+  },
+  "ignore": [
+    "apps/**/auto-imports.d.ts",
+    "apps/**/components.d.ts",
+    "apps/**/components/HelloWorld.vue",
+    "apps/**/components/TheWelcome.vue",
+    "apps/**/components/WelcomeItem.vue",
+    "apps/**/components/icons/*.vue",
+    "apps/**/layouts/DefaultLayout.vue",
+    "apps/vue-web/src/api/user.js",
+    "apps/vue-web/src/composables/useLoading.js",
+    "apps/vue-web/src/stores/counter.js",
+    "apps/vue-web/src/stores/user.js",
+    "apps/vue-web/src/utils/request.js"
+  ],
+  "ignoreBinaries": ["go", "gofmt"],
+  "ignoreDependencies": ["sass", "@iconify-json/ep", "axios"]
+}

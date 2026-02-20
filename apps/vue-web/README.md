@@ -1,51 +1,209 @@
-# vue-web
+# Vue Web
 
 前端 Web 应用，基于 Vue 3 + Vite + Element Plus。
 
+---
+
+## 目录
+
+- [技术栈](#技术栈)
+- [快速开始](#快速开始)
+- [项目结构](#项目结构)
+- [开发指南](#开发指南)
+- [构建部署](#构建部署)
+- [共享包使用](#共享包使用)
+
+---
+
 ## 技术栈
 
-- Vue 3.5+
-- Vite 7+
-- Pinia 状态管理
-- Vue Router 路由
-- Element Plus UI 组件库
+| 技术         | 版本    | 说明       |
+| ------------ | ------- | ---------- |
+| Vue          | ^3.5.28 | 前端框架   |
+| Vite         | ^7.3.1  | 构建工具   |
+| Pinia        | ^3.0.4  | 状态管理   |
+| Vue Router   | ^5.0.2  | 路由管理   |
+| Element Plus | ^2.9.8  | UI 组件库  |
+| UnoCSS       | latest  | 原子化 CSS |
+| Axios        | latest  | HTTP 请求  |
 
-## 开发
+---
+
+## 快速开始
+
+### 开发
 
 ```bash
 # 在项目根目录运行
 npm run dev:web
+
+# 或进入目录运行
+cd apps/vue-web
+npm run dev
 ```
 
 访问 http://localhost:5173
 
-## 构建
+### 构建
+
+```bash
+# 在项目根目录
+npm run build:web
+
+# 或进入目录
+cd apps/vue-web
+npm run build
+```
+
+输出目录：`dist/`
+
+---
+
+## 项目结构
+
+```
+vue-web/
+├── public/                  # 静态资源
+│   └── favicon.ico
+├── src/
+│   ├── api/                # API 请求
+│   │   └── user.js
+│   ├── assets/             # 静态资源
+│   │   ├── base.css
+│   │   ├── main.css
+│   │   └── svg/
+│   ├── components/         # 公共组件
+│   │   ├── HelloWorld.vue
+│   │   ├── TheWelcome.vue
+│   │   ├── WelcomeItem.vue
+│   │   └── icons/
+│   ├── composables/        # 组合式函数
+│   │   └── useLoading.js
+│   ├── layouts/            # 布局组件
+│   │   └── DefaultLayout.vue
+│   ├── router/             # 路由配置
+│   │   └── index.js
+│   ├── stores/             # Pinia 状态
+│   │   ├── counter.js
+│   │   └── user.js
+│   ├── styles/             # 全局样式
+│   │   └── global.css
+│   ├── utils/              # 工具函数
+│   │   └── request.js
+│   ├── views/              # 页面视图
+│   │   ├── HomeView.vue
+│   │   └── AboutView.vue
+│   ├── App.vue             # 根组件
+│   └── main.js             # 入口文件
+├── index.html              # HTML 模板
+├── vite.config.js          # Vite 配置
+├── jsconfig.json           # JS 配置
+├── uno.config.js           # UnoCSS 配置
+└── package.json            # 项目配置
+```
+
+---
+
+## 开发指南
+
+### NPM Scripts
+
+| 命令      | 说明           |
+| --------- | -------------- |
+| `dev`     | 启动开发服务器 |
+| `build`   | 构建生产版本   |
+| `preview` | 预览构建结果   |
+
+### 路径别名
+
+| 别名 | 路径   | 说明     |
+| ---- | ------ | -------- |
+| `@`  | `src/` | 源码路径 |
+
+### API 代理
+
+开发环境下 `/api` 请求代理到 `http://localhost:8080`：
+
+```js
+// vite.config.js
+proxy: {
+  '/api': {
+    target: 'http://localhost:8080',
+    changeOrigin: true
+  }
+}
+```
+
+### 代码规范
+
+- 使用 ESLint + Prettier 进行代码检查和格式化
+- 使用 Oxlint 加速 lint 检查
+- 提交前自动执行增量检查
+
+---
+
+## 构建部署
+
+### 构建
 
 ```bash
 npm run build:web
 ```
 
-输出目录：`dist/`
+输出目录：`apps/vue-web/dist/`
 
-## API 代理
+### 环境变量
 
-开发环境下 `/api` 请求代理到 `http://localhost:8080`
+创建 `.env.production` 文件：
 
-## 目录结构
-
-```
-src/
-├── assets/          # 静态资源
-├── components/      # 组件
-├── router/          # 路由配置
-├── stores/          # Pinia 状态管理
-├── views/           # 页面视图
-├── App.vue          # 根组件
-└── main.js          # 入口文件
+```env
+VITE_API_BASE_URL=/api
 ```
 
-## 依赖说明
+### 部署建议
 
-- `sass` - 在根目录统一管理
-- `@frontend/ui` - 统一主题样式
-- `@frontend/utils` - 共享工具函数
+- 使用 Nginx 托管静态文件
+- 配置 API 反向代理
+- 开启 Gzip 压缩
+
+---
+
+## 共享包使用
+
+### @frontend/ui（UI 样式库）
+
+统一主题样式，通过 CSS 变量覆盖 Element Plus 默认样式。
+
+```js
+// main.js
+import '@frontend/ui'
+```
+
+### @frontend/utils（工具函数）
+
+共享工具函数库。
+
+```js
+import { someUtil } from '@frontend/utils'
+```
+
+### 主题定制
+
+修改 `packages/frontend/ui/styles/_variables.scss` 统一调整主题：
+
+```scss
+:root {
+  --el-color-primary: #409eff;
+  --el-font-size-base: 14px;
+}
+```
+
+---
+
+## 相关文档
+
+- [主项目 README](../../README.md)
+- [AI 上下文指南](../../AGENTS.md)
+- [Vue Admin 文档](../vue-admin/README.md)
+- [UI 样式库文档](../../packages/frontend/ui/README.md)
+- [工具函数库文档](../../packages/frontend/utils/README.md)
