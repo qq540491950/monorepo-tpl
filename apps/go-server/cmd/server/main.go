@@ -15,13 +15,13 @@ import (
 	"syscall"
 	"time"
 
-	"example.com/monorepo/apps/go-server/internal/config"
 	"example.com/monorepo/apps/go-server/internal/handler"
 	"example.com/monorepo/apps/go-server/internal/model"
 	"example.com/monorepo/apps/go-server/internal/repository"
 	"example.com/monorepo/apps/go-server/internal/router"
 	"example.com/monorepo/apps/go-server/internal/service"
 	"example.com/monorepo/apps/go-server/pkg/database"
+	"example.com/monorepo/packages/backend/common/config"
 
 	"github.com/gin-gonic/gin"
 )

@@ -11,7 +11,7 @@ import (
 	"log"
 	"time"
 
-	"example.com/monorepo/apps/go-server/internal/config"
+	"example.com/monorepo/packages/backend/common/config"
 
 	"github.com/nats-io/nats.go"
 	"github.com/redis/go-redis/v9"

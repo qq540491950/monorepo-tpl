@@ -5,7 +5,7 @@
 package handler
 
 import (
-	"net/http"
+	"example.com/monorepo/packages/backend/common/response"
 
 	"github.com/gin-gonic/gin"
 )
@@ -20,7 +20,7 @@ func NewHealthHandler() *HealthHandler {
 
 // Health 健康检查
 func (h *HealthHandler) Health(c *gin.Context) {
-	c.JSON(http.StatusOK, gin.H{
+	response.Success(c, gin.H{
 		"status":  "ok",
 		"message": "service is healthy",
 	})
@@ -29,7 +29,7 @@ func (h *HealthHandler) Health(c *gin.Context) {
 // Ready 就绪检查
 func (h *HealthHandler) Ready(c *gin.Context) {
 	// 这里可以添加数据库、Redis 等的连接检查
-	c.JSON(http.StatusOK, gin.H{
+	response.Success(c, gin.H{
 		"status":  "ok",
 		"message": "service is ready",
 	})

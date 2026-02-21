@@ -10,7 +10,7 @@ import (
 
 	"example.com/monorepo/apps/go-server/internal/repository"
 	"example.com/monorepo/apps/go-server/internal/service"
-	"example.com/monorepo/apps/go-server/pkg/response"
+	"example.com/monorepo/packages/backend/common/response"
 
 	"github.com/gin-gonic/gin"
 )

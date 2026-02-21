@@ -6,7 +6,7 @@ package router
 
 import (
 	"example.com/monorepo/apps/go-server/internal/handler"
-	"example.com/monorepo/apps/go-server/internal/middleware"
+	"example.com/monorepo/packages/backend/common/middleware"
 
 	"github.com/gin-gonic/gin"
 )

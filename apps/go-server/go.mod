@@ -3,6 +3,7 @@ module example.com/monorepo/apps/go-server
 go 1.25.1
 
 require (
+	example.com/monorepo/packages/backend/common v0.0.0
 	github.com/gin-gonic/gin v1.11.0
 	github.com/nats-io/nats.go v1.37.0
 	github.com/redis/go-redis/v9 v9.7.0
@@ -11,6 +12,8 @@ require (
 	gorm.io/driver/sqlite v1.5.7
 	gorm.io/gorm v1.25.12
 )
+
+replace example.com/monorepo/packages/backend/common => ../../packages/backend/common
 
 require (
 	filippo.io/edwards25519 v1.1.0 // indirect

@@ -16,19 +16,94 @@
 
 ### 当前模块
 
-| 文件        | 说明     |
-| ----------- | -------- |
-| `common.go` | 公共函数 |
+| 模块          | 文件                       | 说明                                         |
+| ------------- | -------------------------- | -------------------------------------------- |
+| `common.go`   | `common.go`                | 公共函数（版本号）                           |
+| `config/`     | `config/config.go`         | 配置管理（环境变量加载）                     |
+| `middleware/` | `middleware/middleware.go` | Gin 中间件（Logger/CORS/Recovery/RequestID） |
+| `response/`   | `response/response.go`     | 统一响应格式（Success/Error/PageData）       |
 
-### 扩展模块（可按需添加）
+### config 模块
 
-| 模块          | 说明         |
-| ------------- | ------------ |
-| `config/`     | 配置管理     |
-| `logger/`     | 日志工具     |
-| `middleware/` | Gin 中间件   |
-| `response/`   | 统一响应格式 |
-| `utils/`      | 通用工具函数 |
+配置管理模块，支持从环境变量加载配置：
+
+```go
+import "example.com/monorepo/packages/backend/common/config"
+
+cfg := config.Load()
+fmt.Printf("Server: %s:%d", cfg.Server.Host, cfg.Server.Port)
+```
+
+**支持的配置项**：
+
+| 环境变量         | 默认值                  | 说明              |
+| ---------------- | ----------------------- | ----------------- |
+| `SERVER_HOST`    | `0.0.0.0`               | 服务器监听地址    |
+| `SERVER_PORT`    | `8080`                  | 服务器端口        |
+| `GIN_MODE`       | `debug`                 | Gin 运行模式      |
+| `DB_DRIVER`      | `sqlite`                | 数据库驱动        |
+| `DB_HOST`        | `localhost`             | 数据库主机        |
+| `DB_PORT`        | `3306`                  | 数据库端口        |
+| `DB_USER`        | `root`                  | 数据库用户        |
+| `DB_PASSWORD`    | ``                      | 数据库密码        |
+| `DB_NAME`        | `app`                   | 数据库名称        |
+| `SQLITE_PATH`    | `./data/app.db`         | SQLite 数据库路径 |
+| `REDIS_HOST`     | `localhost`             | Redis 主机        |
+| `REDIS_PORT`     | `6379`                  | Redis 端口        |
+| `REDIS_PASSWORD` | ``                      | Redis 密码        |
+| `REDIS_DB`       | `0`                     | Redis 数据库      |
+| `REDIS_ENABLED`  | `false`                 | 是否启用 Redis    |
+| `NATS_URL`       | `nats://localhost:4222` | NATS 地址         |
+| `NATS_ENABLED`   | `false`                 | 是否启用 NATS     |
+| `LOG_LEVEL`      | `info`                  | 日志级别          |
+| `LOG_FORMAT`     | `json`                  | 日志格式          |
+
+### middleware 模块
+
+Gin 中间件模块：
+
+```go
+import "example.com/monorepo/packages/backend/common/middleware"
+
+r := gin.New()
+r.Use(middleware.Logger())      // 请求日志
+r.Use(middleware.Recovery())    // Panic 恢复
+r.Use(middleware.CORS())        // 跨域支持
+r.Use(middleware.RequestID())   // 请求 ID 追踪
+```
+
+### response 模块
+
+统一响应格式模块：
+
+```go
+import "example.com/monorepo/packages/backend/common/response"
+
+// 成功响应
+response.Success(c, data)
+
+// 带消息的成功响应
+response.SuccessWithMessage(c, "操作成功", data)
+
+// 分页响应
+response.SuccessPage(c, list, total, page, pageSize)
+
+// 错误响应
+response.BadRequest(c, "参数错误")
+response.Unauthorized(c, "未授权")
+response.NotFound(c, "资源不存在")
+response.ServerError(c, "服务器错误")
+```
+
+**响应格式**：
+
+```json
+{
+  "code": 0,
+  "message": "success",
+  "data": { ... }
+}
+```
 
 ---
 
@@ -36,34 +111,53 @@
 
 ### Go Module
 
-```go
-module example.com/monorepo/packages/backend
-
-go 1.25.1
-```
-
-### 引用共享包
-
-在 Go Server 或 Go API 中引用：
+在 `go.mod` 中添加依赖：
 
 ```go
-import "example.com/monorepo/packages/backend/common"
+require example.com/monorepo/packages/backend/common v0.0.0
+
+replace example.com/monorepo/packages/backend/common => ../../packages/backend/common
 ```
 
-### 示例
+### 完整示例
 
 ```go
 package main
 
 import (
     "fmt"
-    "example.com/monorepo/packages/backend/common"
+    "log"
+
+    "example.com/monorepo/packages/backend/common/config"
+    "example.com/monorepo/packages/backend/common/middleware"
+    "example.com/monorepo/packages/backend/common/response"
+
+    "github.com/gin-gonic/gin"
 )
 
 func main() {
-    // 使用公共函数
-    result := common.SomeFunction()
-    fmt.Println(result)
+    // 加载配置
+    cfg := config.Load()
+
+    // 设置运行模式
+    gin.SetMode(cfg.Server.Mode)
+
+    // 创建 Gin 引擎
+    r := gin.New()
+    r.Use(gin.Recovery())
+    r.Use(middleware.Logger())
+    r.Use(middleware.CORS())
+    r.Use(middleware.RequestID())
+
+    // 路由
+    r.GET("/health", func(c *gin.Context) {
+        response.Success(c, gin.H{"status": "ok"})
+    })
+
+    // 启动服务器
+    addr := fmt.Sprintf("%s:%d", cfg.Server.Host, cfg.Server.Port)
+    log.Printf("Server starting on %s", addr)
+    r.Run(addr)
 }
 ```
 
@@ -85,24 +179,18 @@ func main() {
 - **添加单元测试**：确保代码质量
 - **编写文档注释**：导出函数必须有注释
 
-### 目录扩展
-
-如需添加更多模块，可创建子目录：
+### 目录结构
 
 ```
 common/
-├── common.go          # 公共函数
+├── common.go              # 公共函数（版本号）
+├── go.mod                 # Go 模块定义
 ├── config/
-│   └── config.go      # 配置管理
-├── logger/
-│   └── logger.go      # 日志工具
+│   └── config.go          # 配置管理
 ├── middleware/
-│   └── cors.go        # CORS 中间件
-├── response/
-│   └── response.go    # 统一响应
-└── utils/
-    ├── string.go      # 字符串工具
-    └── time.go        # 时间工具
+│   └── middleware.go      # Gin 中间件
+└── response/
+    └── response.go        # 统一响应格式
 ```
 
 ---

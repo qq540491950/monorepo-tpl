@@ -107,7 +107,10 @@ monorepo-tpl/
 ├── packages/                          # 共享包
 │   ├── backend/                       # 后端共享代码
 │   │   └── common/                    # 通用模块
-│   │       ├── common.go              # 公共函数
+│   │       ├── common.go              # 公共函数（版本号）
+│   │       ├── config/                # 配置管理
+│   │       ├── middleware/            # Gin 中间件
+│   │       ├── response/              # 统一响应格式
 │   │       ├── go.mod                 # Go 模块定义
 │   │       └── README.md              # 使用文档
 │   └── frontend/                      # 前端共享包
@@ -466,7 +469,22 @@ use (
 ### Go 模块引用
 
 ```go
-import "example.com/monorepo/packages/backend/common"
+import (
+    "example.com/monorepo/packages/backend/common/config"
+    "example.com/monorepo/packages/backend/common/middleware"
+    "example.com/monorepo/packages/backend/common/response"
+)
+
+// 使用配置
+cfg := config.Load()
+
+// 使用中间件
+r.Use(middleware.Logger())
+r.Use(middleware.CORS())
+
+// 使用统一响应
+response.Success(c, data)
+response.Error(c, 400, "参数错误")
 ```
 
 ### 依赖管理流程

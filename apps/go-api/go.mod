@@ -2,7 +2,12 @@ module example.com/monorepo/apps/go-api
 
 go 1.25.1
 
-require github.com/gin-gonic/gin v1.11.0
+require (
+	example.com/monorepo/packages/backend/common v0.0.0
+	github.com/gin-gonic/gin v1.11.0
+)
+
+replace example.com/monorepo/packages/backend/common => ../../packages/backend/common
 
 require (
 	github.com/bytedance/sonic v1.14.0 // indirect
