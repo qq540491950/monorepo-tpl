@@ -1,82 +1,83 @@
-import { ref, shallowRef, onMounted, onUnmounted, watch, type Ref, type ShallowRef } from 'vue'
-import { tryOnScopeDispose } from '@vueuse/core'
-import * as Cesium from 'cesium'
-import {
-  createViewer,
-  destroyViewer,
-  isViewerReady,
-  resizeViewer,
-  type CesiumViewerOptions
-} from '../core/viewer'
+import { shallowRef, onScopeDispose, type ShallowRef } from 'vue'
+import { CesiumViewer } from '../core/CesiumViewer'
+import type { ViewerOptions } from '../types'
 
 /**
- * useViewer 配置选项
+ * useViewer - 轻量级 Cesium Viewer 管理钩子
+ *
+ * 仅负责管理 Viewer 实例的生命周期，不做响应式包装。
+ * 使用 shallowRef 避免对 Cesium 对象的深度响应式追踪。
+ *
+ * @example
+ * ```ts
+ * // 基础用法
+ * const { viewer, init, destroy, isReady } = useViewer()
+ *
+ * // 在组件挂载后初始化
+ * onMounted(() => {
+ *   init('container', { ionToken: 'your-token' })
+ * })
+ *
+ * // 监听 ready 状态
+ * watch(isReady, (ready) => {
+ *   if (ready) {
+ *     console.log('Viewer 已就绪')
+ *   }
+ * })
+ * ```
+ *
+ * @param options - 可选的全局配置
+ * @returns Viewer 管理对象
  */
-export interface UseViewerOptions extends Omit<CesiumViewerOptions, 'container'> {
-  /** 是否立即初始化 (默认 true) */
-  immediate?: boolean
-  /** Cesium Viewer 构造选项 */
-  viewerOptions?: Cesium.Viewer.ConstructorOptions
-}
+export function useViewer(options?: ViewerOptions) {
+  /**
+   * Viewer 实例引用 (浅响应式)
+   * 仅追踪引用变化，不追踪内部属性
+   */
+  const viewer = shallowRef<CesiumViewer | null>(null)
 
-/**
- * useViewer 返回值
- */
-export interface UseViewerReturn {
-  /** Cesium Viewer 实例 (使用 ShallowRef 避免深度响应) */
-  viewer: ShallowRef<Cesium.Viewer | null>
-  /** 是否初始化完成 */
-  isReady: Ref<boolean>
-  /** 错误信息 */
-  error: Ref<Error | null>
-  /** 手动初始化 */
-  init: () => void
-  /** 手动销毁 */
-  destroy: () => void
-  /** 调整大小 */
-  resize: () => void
-}
+  /**
+   * 是否已就绪
+   */
+  const isReady = shallowRef(false)
 
-/**
- * Cesium Viewer 响应式封装
- * @param containerRef - 容器元素引用
- * @param options - 配置选项
- * @returns Viewer 相关响应式状态和方法
- */
-export function useViewer(
-  containerRef: Ref<HTMLElement | undefined | null>,
-  options: UseViewerOptions = {}
-): UseViewerReturn {
-  const { immediate = true, ionToken, viewerOptions } = options
-
-  const viewer = shallowRef<Cesium.Viewer | null>(null)
-  const isReady = ref(false)
-  const error = ref<Error | null>(null)
+  /**
+   * 错误信息
+   */
+  const error = shallowRef<Error | null>(null)
 
   /**
    * 初始化 Viewer
+   * @param container - 容器元素或选择器
+   * @param localOptions - 局部配置 (会与全局配置合并)
    */
-  const init = (): void => {
+  const init = async (
+    container: string | HTMLElement,
+    localOptions?: ViewerOptions
+  ): Promise<void> => {
+    // 如果已有实例，先销毁
+    if (viewer.value) {
+      destroy()
+    }
+
     try {
-      if (!containerRef.value) {
-        throw new Error('Container element not found')
-      }
+      error.value = null
 
-      if (isViewerReady(viewer.value)) {
-        console.warn('Viewer already initialized')
-        return
-      }
-
-      viewer.value = createViewer(containerRef.value, {
-        ionToken,
-        viewerOptions
+      // 创建实例
+      const instance = new CesiumViewer(container, {
+        ...options,
+        ...localOptions
       })
 
+      // 初始化
+      await instance.initialize()
+
+      viewer.value = instance
       isReady.value = true
-      error.value = null
     } catch (e) {
       error.value = e instanceof Error ? e : new Error(String(e))
       isReady.value = false
+      throw e
     }
   }
 
@@ -84,52 +85,74 @@ export function useViewer(
    * 销毁 Viewer
    */
   const destroy = (): void => {
-    destroyViewer(viewer.value)
-    viewer.value = null
-    isReady.value = false
-    error.value = null
+    if (viewer.value) {
+      viewer.value.destroy()
+      viewer.value = null
+      isReady.value = false
+      error.value = null
+    }
   }
 
   /**
    * 调整 Viewer 大小
    */
   const resize = (): void => {
-    resizeViewer(viewer.value)
+    viewer.value?.resize()
   }
 
-  // 监听容器变化
-  watch(containerRef, (newContainer, oldContainer) => {
-    if (oldContainer && isViewerReady(viewer.value)) {
-      destroy()
-    }
-    if (newContainer && immediate) {
-      init()
-    }
-  })
-
-  // 组件挂载时初始化
-  onMounted(() => {
-    if (immediate && containerRef.value && !isReady.value) {
-      init()
-    }
-  })
-
-  // 组件卸载时销毁
-  onUnmounted(() => {
-    destroy()
-  })
-
-  // 使用 @vueuse/core 的 tryOnScopeDispose 确保清理
-  tryOnScopeDispose(() => {
+  // 组件卸载时自动清理
+  onScopeDispose(() => {
     destroy()
   })
 
   return {
+    /** Viewer 实例 (浅响应式) */
     viewer,
+    /** 是否已就绪 */
     isReady,
+    /** 错误信息 */
     error,
+    /** 初始化 Viewer */
     init,
+    /** 销毁 Viewer */
     destroy,
+    /** 调整大小 */
     resize
   }
 }
+
+/**
+ * useViewerInstance - 从现有 Viewer 引用获取辅助方法
+ *
+ * 用于在已创建 Viewer 实例后获取辅助方法
+ *
+ * @param viewerRef - Viewer 实例引用
+ * @returns Viewer 辅助方法
+ */
+export function useViewerInstance(viewerRef: ShallowRef<CesiumViewer | null>) {
+  return {
+    /** 获取原生 Cesium Viewer */
+    get nativeViewer() {
+      return viewerRef.value?.viewer ?? null
+    },
+
+    /** 检查是否就绪 */
+    get isReady() {
+      return viewerRef.value?.isReady ?? false
+    },
+
+    /** 调整大小 */
+    resize: () => viewerRef.value?.resize(),
+
+    /** 销毁 */
+    destroy: () => viewerRef.value?.destroy(),
+
+    /** 监听事件 */
+    on: (event: Parameters<CesiumViewer['on']>[0], callback: Parameters<CesiumViewer['on']>[1]) => {
+      return viewerRef.value?.on(event, callback) ?? (() => {})
+    }
+  }
+}
+
+// 类型导出
+export type { ViewerOptions }

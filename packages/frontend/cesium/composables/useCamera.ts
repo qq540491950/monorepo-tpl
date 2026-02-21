@@ -1,224 +1,155 @@
-import { ref, watch, type Ref, type ShallowRef } from 'vue'
-import { tryOnScopeDispose } from '@vueuse/core'
-import * as Cesium from 'cesium'
-import { isViewerReady } from '../core/viewer'
+import { onScopeDispose, type ShallowRef } from 'vue'
+import { CesiumViewer } from '../core/CesiumViewer'
+import { CesiumCamera } from '../core/CesiumCamera'
+import type { CameraPosition, CameraOrientation, CameraTarget, Unsubscribe } from '../types'
 
 /**
- * 相机位置
+ * useCamera - 轻量级 Cesium 相机管理钩子
+ *
+ * 返回 CesiumCamera 实例的方法代理，不做响应式包装。
+ * 零响应式开销，适合高性能场景。
+ *
+ * @example
+ * ```ts
+ * const { viewer } = useViewer()
+ *
+ * // 等待 viewer 就绪后使用
+ * const camera = useCamera(viewer)
+ *
+ * // 调用方法 - 零响应式开销
+ * const pos = camera.getPosition()
+ * await camera.flyTo({ longitude: 116.4, latitude: 39.9, height: 1000 })
+ *
+ * // 事件监听
+ * camera.onChanged(() => {
+ *   console.log('相机移动了')
+ * })
+ * ```
+ *
+ * @param viewerRef - CesiumViewer 实例引用
+ * @returns 相机方法代理对象
  */
-export interface CameraPosition {
-  longitude: number
-  latitude: number
-  height: number
-}
-
-/**
- * 相机姿态
- */
-export interface CameraOrientation {
-  heading: number
-  pitch: number
-  roll: number
-}
-
-/**
- * useCamera 配置选项
- */
-export interface UseCameraOptions {
-  /** Viewer 引用 */
-  viewer: ShallowRef<Cesium.Viewer | null>
-}
-
-/**
- * useCamera 返回值
- */
-export interface UseCameraReturn {
-  /** 相机位置 (经纬度) */
-  position: Ref<CameraPosition>
-  /** 相机姿态 */
-  orientation: Ref<CameraOrientation>
-  /** 飞行到指定位置 */
-  flyTo: (lon: number, lat: number, height: number, duration?: number) => Promise<void>
-  /** 设置视角 (无动画) */
-  setView: (lon: number, lat: number, height: number, heading?: number, pitch?: number) => void
-  /** 放大 */
-  zoomIn: (amount?: number) => void
-  /** 缩小 */
-  zoomOut: (amount?: number) => void
-  /** 看向指定点 */
-  lookAt: (lon: number, lat: number, height: number) => void
-  /** 重置视角 */
-  resetView: () => void
-}
-
-/**
- * 相机控制 Composable
- * @param options - 配置选项
- * @returns 相机相关状态和方法
- */
-export function useCamera(options: UseCameraOptions): UseCameraReturn {
-  const { viewer } = options
-
-  const position = ref<CameraPosition>({
-    longitude: 0,
-    latitude: 0,
-    height: 0
-  })
-
-  const orientation = ref<CameraOrientation>({
-    heading: 0,
-    pitch: 0,
-    roll: 0
-  })
-
-  let removeCallback: (() => void) | null = null
-
+export function useCamera(viewerRef: ShallowRef<CesiumViewer | null>) {
   /**
-   * 更新相机状态
+   * 获取 CesiumCamera 实例
+   * 每次调用都会创建新实例，所以缓存
    */
-  const updateCameraState = (): void => {
-    if (!isViewerReady(viewer.value)) return
+  let _cameraInstance: CesiumCamera | null = null
 
-    const camera = viewer.value.camera
-    const cartographic = camera.positionCartographic
-
-    position.value = {
-      longitude: Cesium.Math.toDegrees(cartographic.longitude),
-      latitude: Cesium.Math.toDegrees(cartographic.latitude),
-      height: cartographic.height
+  const getCamera = (): CesiumCamera | null => {
+    if (!viewerRef.value) return null
+    if (!_cameraInstance) {
+      _cameraInstance = new CesiumCamera(viewerRef.value)
     }
-
-    orientation.value = {
-      heading: Cesium.Math.toDegrees(camera.heading),
-      pitch: Cesium.Math.toDegrees(camera.pitch),
-      roll: Cesium.Math.toDegrees(camera.roll)
-    }
+    return _cameraInstance
   }
-
-  /**
-   * 开始监听相机变化
-   */
-  const startWatching = (): void => {
-    if (!isViewerReady(viewer.value)) return
-
-    removeCallback = viewer.value.camera.changed.addEventListener(updateCameraState)
-    updateCameraState()
-  }
-
-  /**
-   * 停止监听相机变化
-   */
-  const stopWatching = (): void => {
-    if (removeCallback) {
-      removeCallback()
-      removeCallback = null
-    }
-  }
-
-  /**
-   * 飞行到指定位置
-   */
-  const flyTo = (lon: number, lat: number, height: number, duration: number = 2): Promise<void> => {
-    return new Promise((resolve) => {
-      if (!isViewerReady(viewer.value)) {
-        resolve()
-        return
-      }
-
-      viewer.value.camera.flyTo({
-        destination: Cesium.Cartesian3.fromDegrees(lon, lat, height),
-        duration,
-        complete: () => resolve()
-      })
-    })
-  }
-
-  /**
-   * 设置视角 (无动画)
-   */
-  const setView = (
-    lon: number,
-    lat: number,
-    height: number,
-    heading: number = 0,
-    pitch: number = -90
-  ): void => {
-    if (!isViewerReady(viewer.value)) return
-
-    viewer.value.camera.setView({
-      destination: Cesium.Cartesian3.fromDegrees(lon, lat, height),
-      orientation: {
-        heading: Cesium.Math.toRadians(heading),
-        pitch: Cesium.Math.toRadians(pitch),
-        roll: 0
-      }
-    })
-  }
-
-  /**
-   * 放大
-   */
-  const zoomIn = (amount: number = 2): void => {
-    if (!isViewerReady(viewer.value)) return
-
-    viewer.value.camera.zoomIn(amount)
-  }
-
-  /**
-   * 缩小
-   */
-  const zoomOut = (amount: number = 2): void => {
-    if (!isViewerReady(viewer.value)) return
-
-    viewer.value.camera.zoomOut(amount)
-  }
-
-  /**
-   * 看向指定点
-   */
-  const lookAt = (lon: number, lat: number, height: number): void => {
-    if (!isViewerReady(viewer.value)) return
-
-    viewer.value.camera.lookAt(
-      Cesium.Cartesian3.fromDegrees(lon, lat, height),
-      new Cesium.HeadingPitchRange(0, Cesium.Math.toRadians(-45), 0)
-    )
-  }
-
-  /**
-   * 重置视角
-   */
-  const resetView = (): void => {
-    if (!isViewerReady(viewer.value)) return
-
-    viewer.value.camera.lookAtTransform(Cesium.Matrix4.IDENTITY)
-  }
-
-  // 监听 viewer 变化
-  watch(
-    viewer,
-    (newViewer) => {
-      stopWatching()
-      if (isViewerReady(newViewer)) {
-        startWatching()
-      }
-    },
-    { immediate: true }
-  )
 
   // 清理
-  tryOnScopeDispose(() => {
-    stopWatching()
+  onScopeDispose(() => {
+    _cameraInstance = null
   })
 
   return {
-    position,
-    orientation,
-    flyTo,
-    setView,
-    zoomIn,
-    zoomOut,
-    lookAt,
-    resetView
+    /**
+     * 获取当前相机位置
+     * @returns 相机位置
+     */
+    getPosition: (): CameraPosition | undefined => {
+      return getCamera()?.getPosition()
+    },
+
+    /**
+     * 获取当前相机姿态
+     * @returns 相机姿态
+     */
+    getOrientation: (): CameraOrientation | undefined => {
+      return getCamera()?.getOrientation()
+    },
+
+    /**
+     * 飞行到指定位置
+     * @param target - 目标位置
+     * @param duration - 飞行时间 (毫秒)
+     */
+    flyTo: (target: CameraTarget, duration?: number): Promise<void> => {
+      return getCamera()?.flyTo(target, duration) ?? Promise.resolve()
+    },
+
+    /**
+     * 设置视角 (无动画)
+     * @param target - 目标位置
+     */
+    setView: (target: CameraTarget): void => {
+      getCamera()?.setView(target)
+    },
+
+    /**
+     * 放大
+     * @param amount - 缩放量
+     */
+    zoomIn: (amount?: number): void => {
+      getCamera()?.zoomIn(amount)
+    },
+
+    /**
+     * 缩小
+     * @param amount - 缩放量
+     */
+    zoomOut: (amount?: number): void => {
+      getCamera()?.zoomOut(amount)
+    },
+
+    /**
+     * 看向指定点
+     * @param target - 目标位置
+     */
+    lookAt: (target: CameraPosition): void => {
+      getCamera()?.lookAt(target)
+    },
+
+    /**
+     * 重置视角
+     */
+    resetView: (): void => {
+      getCamera()?.resetView()
+    },
+
+    /**
+     * 监听相机变化
+     * @param callback - 回调函数
+     * @returns 取消监听函数
+     */
+    onChanged: (callback: () => void): Unsubscribe => {
+      return getCamera()?.onChanged(callback) ?? (() => {})
+    },
+
+    /**
+     * 监听相机移动开始
+     * @param callback - 回调函数
+     * @returns 取消监听函数
+     */
+    onMoveStart: (callback: () => void): Unsubscribe => {
+      return getCamera()?.onMoveStart(callback) ?? (() => {})
+    },
+
+    /**
+     * 监听相机移动结束
+     * @param callback - 回调函数
+     * @returns 取消监听函数
+     */
+    onMoveEnd: (callback: () => void): Unsubscribe => {
+      return getCamera()?.onMoveEnd(callback) ?? (() => {})
+    },
+
+    /**
+     * 获取原生 CesiumCamera 实例
+     * 用于需要直接访问 CesiumCamera 所有方法的场景
+     */
+    get instance(): CesiumCamera | null {
+      return getCamera()
+    }
   }
 }
+
+// 类型导出
+export type { CameraPosition, CameraOrientation, CameraTarget, Unsubscribe }

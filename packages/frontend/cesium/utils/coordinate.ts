@@ -154,15 +154,15 @@ export function getDestinationPoint(
   const startCartographic = Cesium.Cartographic.fromDegrees(start.longitude, start.latitude)
   const heading = Cesium.Math.toRadians(bearing)
 
-  // 使用 RhumbLine 计算终点
-  const rhumbLine = new Cesium.EllipsoidRhumbLine(
+  // 使用 fromStartHeadingDistance 创建 RhumbLine
+  const rhumbLine = Cesium.EllipsoidRhumbLine.fromStartHeadingDistance(
     startCartographic,
     heading,
-    distance,
-    Cesium.Ellipsoid.WGS84
+    distance
   )
 
-  const destination = rhumbLine.interpolateUsingSurfaceDistance(distance)
+  // 获取终点
+  const destination = rhumbLine.end
 
   return {
     longitude: Cesium.Math.toDegrees(destination.longitude),
